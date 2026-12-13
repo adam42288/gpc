@@ -206,7 +206,7 @@ def block_applies_to(cfg: Path, n: int, line: str, hosts: dict[str, Host]) -> se
 
 
 def probe_ok(host: Host, ip: str) -> bool:
-    # Subprocesses, not Python sockets: some sandboxes (e.g. AI coding agents) block Python's own sockets but allow nc/ping.
+    # Subprocesses, not Python sockets: some sandboxed environments block Python's own sockets but allow nc/ping.
     # ping for hosts whose sshd penalizes unauthenticated connections (OpenSSH PerSourcePenalties); nc tests port 22.
     cmd = ['ping', '-c', '1', '-t', '1', ip] if host.probe == 'ping' else ['nc', '-z', '-G', '2', ip, '22']
     return subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
