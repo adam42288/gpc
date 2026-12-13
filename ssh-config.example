@@ -1,0 +1,37 @@
+# Example SSH config for gpc. Save it (e.g. as ~/.ssh/config.d/gpc) and add `Include config.d/gpc` to ~/.ssh/config.
+# gpc reads only the "# gpc-host <host> <windows|linux> <nc|ping> <ip>..." lines: OS, probe and addresses in the order
+# to try. Plain ssh/scp use the Match/Host lines under each one. Change both when an address changes; gpc stops with
+# the line number if they drift. Match lines run first; the first HostName set wins.
+# HostKeyAlias keeps one known_hosts entry per machine whichever address answers.
+
+# A Windows desktop: wired first, then Wi-Fi.
+# gpc-host desktop windows nc 192.0.2.10 192.0.2.11
+Match originalhost desktop exec "nc -z -G 2 192.0.2.10 22 >/dev/null 2>&1"
+  HostName 192.0.2.10
+Host desktop
+  HostName 192.0.2.11
+  User "your name"
+  HostKeyAlias 192.0.2.10
+
+# A Windows handheld, Wi-Fi only.
+# gpc-host handheld windows nc 192.0.2.20
+Host handheld
+  HostName 192.0.2.20
+  User "your name"
+  HostKeyAlias 192.0.2.20
+
+# A Linux box (e.g. Bazzite or SteamOS). Probed with ping, not nc: OpenSSH's PerSourcePenalties blocks a client that
+# opens connections without authenticating, which nc -z does, and gpc probes on every operation.
+# gpc-host linuxbox linux ping 192.0.2.30 192.0.2.31
+Match originalhost linuxbox exec "ping -c 1 -t 1 192.0.2.30 >/dev/null 2>&1"
+  HostName 192.0.2.30
+Host linuxbox
+  HostName 192.0.2.31
+  User you
+  HostKeyAlias 192.0.2.30
+
+Host desktop handheld linuxbox
+  ConnectTimeout 8
+  BatchMode yes
+  ServerAliveInterval 15
+  RequestTTY no
